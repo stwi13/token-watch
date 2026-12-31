@@ -32,3 +32,7 @@ ln -s "$PWD/token-watch" ~/.local/bin/token-watch
 - Costs are estimates at API prices, not what a subscription bills you.
 - Numbers change when a tool writes to its log, so they can lag during a long reply.
 - This shows tokens used, not remaining plan quota.
+
+## License
+
+[MIT](LICENSE)
