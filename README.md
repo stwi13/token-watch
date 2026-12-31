@@ -1,9 +1,6 @@
 # token-watch
 
-A foot window showing AI coding token usage, refreshed every 15 seconds. It shows:
-
-- today's usage across every tool [ccusage](https://ccusage.com/guide/) detects, such as Claude Code, Antigravity and Cline
-- Antigravity usage for the last 7 days
+A foot window showing AI coding token usage, refreshed every 15 seconds. It shows today's usage across every tool [ccusage](https://ccusage.com/guide/) detects, such as Claude Code, Antigravity and Cline.
 
 ## Requirements
 
@@ -28,7 +25,6 @@ ln -s "$PWD/token-watch" ~/.local/bin/token-watch
 | Variable | Default | Meaning |
 |---|---|---|
 | `TOKEN_WATCH_INTERVAL` | `15` | Seconds between refreshes |
-| `TOKEN_WATCH_DAYS` | `7` | Days of Antigravity history |
 | `CCUSAGE_TELEMETRY_DISABLED` | `1` | ccusage's daily usage ping is off by default here |
 
 ## Notes
