@@ -1,0 +1,73 @@
+#!/usr/bin/env bash
+# Near-live token usage for AI coding tools, in a foot window. Uses ccusage.
+set -euo pipefail
+
+INTERVAL="${TOKEN_WATCH_INTERVAL:-15}"
+DAYS="${TOKEN_WATCH_DAYS:-7}"
+export CCUSAGE_TELEMETRY_DISABLED="${CCUSAGE_TELEMETRY_DISABLED:-1}"
+
+usage() {
+    cat <<'HELP'
+Usage: token-watch [--here | --once | --help]
+
+  (no option)  open a foot window that keeps refreshing
+  --here       run in the current terminal instead
+  --once       print one report and exit
+
+Environment:
+  TOKEN_WATCH_INTERVAL  seconds between refreshes (default 15)
+  TOKEN_WATCH_DAYS      days of Antigravity history to show (default 7)
+HELP
+}
+
+die() { echo "token-watch: $*" >&2; exit 1; }
+
+report() {
+    npx --prefer-offline -y ccusage@latest "$@" 2>/dev/null </dev/null \
+        || echo "  Could not get this report. Try: npx ccusage@latest $*"
+}
+
+render() {
+    local since
+    since="$(date -d "$((DAYS - 1)) days ago" +%F)"
+    echo "Updated $(date +%T), every ${INTERVAL}s. Ctrl+C to quit."
+    echo
+    echo "TODAY, ALL TOOLS"
+    report daily --since "$(date +%F)"
+    echo
+    echo "ANTIGRAVITY, LAST ${DAYS} DAYS"
+    report antigravity daily --since "$since"
+}
+
+watch_loop() {
+    local screen
+    trap 'exit 0' INT TERM
+    echo "Loading token usage..."
+    while true; do
+        screen="$(render)"
+        # Clear only once the new report is ready, so the window never sits blank.
+        printf '\033[H\033[2J\033[3J%s\n' "$screen"
+        sleep "$INTERVAL"
+    done
+}
+
+[[ "$INTERVAL" =~ ^[1-9][0-9]*$ ]] || die "TOKEN_WATCH_INTERVAL must be a whole number above 0"
+[[ "$DAYS" =~ ^[1-9][0-9]*$ ]] || die "TOKEN_WATCH_DAYS must be a whole number above 0"
+
+case "${1:-}" in
+    -h|--help) usage; exit 0 ;;
+    ""|--here|--once) ;;
+    *) usage >&2; exit 2 ;;
+esac
+
+command -v npx >/dev/null || die "npx not found; install Node.js"
+
+case "${1:-}" in
+    --once) render ;;
+    --here) watch_loop ;;
+    *)
+        command -v foot >/dev/null || die "foot not found; use --here instead"
+        setsid -f foot --title="AI token usage" --window-size-chars=130x45 \
+            "$(readlink -f "$0")" --here >/dev/null 2>&1 </dev/null
+        ;;
+esac
