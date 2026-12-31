@@ -3,7 +3,6 @@
 set -euo pipefail
 
 INTERVAL="${TOKEN_WATCH_INTERVAL:-15}"
-DAYS="${TOKEN_WATCH_DAYS:-7}"
 export CCUSAGE_TELEMETRY_DISABLED="${CCUSAGE_TELEMETRY_DISABLED:-1}"
 
 usage() {
@@ -16,7 +15,6 @@ Usage: token-watch [--here | --once | --help]
 
 Environment:
   TOKEN_WATCH_INTERVAL  seconds between refreshes (default 15)
-  TOKEN_WATCH_DAYS      days of Antigravity history to show (default 7)
 HELP
 }
 
@@ -28,15 +26,10 @@ report() {
 }
 
 render() {
-    local since
-    since="$(date -d "$((DAYS - 1)) days ago" +%F)"
     echo "Updated $(date +%T), every ${INTERVAL}s. Ctrl+C to quit."
     echo
     echo "TODAY, ALL TOOLS"
     report daily --since "$(date +%F)"
-    echo
-    echo "ANTIGRAVITY, LAST ${DAYS} DAYS"
-    report antigravity daily --since "$since"
 }
 
 watch_loop() {
@@ -52,7 +45,6 @@ watch_loop() {
 }
 
 [[ "$INTERVAL" =~ ^[1-9][0-9]*$ ]] || die "TOKEN_WATCH_INTERVAL must be a whole number above 0"
-[[ "$DAYS" =~ ^[1-9][0-9]*$ ]] || die "TOKEN_WATCH_DAYS must be a whole number above 0"
 
 case "${1:-}" in
     -h|--help) usage; exit 0 ;;
